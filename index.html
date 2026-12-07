@@ -49,46 +49,48 @@
 </form>
 
 <script>
-// Simple obscurcissement, PAS une sécurité : le mot de passe est le nom du dossier
-// qui contient l'application. On vérifie que ./<mot-de-passe>/ existe, puis on y va.
-// Pour changer le mot de passe, il suffit de renommer ce dossier.
+// Simple obscurcissement, PAS une sécurité.
+// Au déploiement, l'application est publiée dans ./<sha256(mot de passe)>/ (voir
+// .github/workflows/pages.yml). Ici, on calcule la même empreinte et on vérifie que
+// ce dossier existe avant d'y aller. Le mot de passe n'apparaît nulle part.
+// La normalisation doit rester identique à celle du workflow : trim + minuscules + NFC.
 const KEY = "lsdd-key";
 const form = document.getElementById("login");
 const pwd = document.getElementById("pwd");
 const error = document.getElementById("error");
 const submit = document.getElementById("submit");
 
-const normalize = s => s.trim().toLowerCase();
-const isValid = s => /^[a-z0-9_-]+$/.test(s);
+const normalize = s => s.trim().toLowerCase().normalize("NFC");
+const isHash = s => /^[0-9a-f]{64}$/.test(s);
 
-async function exists(key) {
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function exists(hash) {
   try {
-    const res = await fetch(`./${key}/`, { method: "HEAD", cache: "no-store" });
+    const res = await fetch(`./${hash}/`, { method: "HEAD", cache: "no-store" });
     return res.ok;
   } catch {
-    // Ouverture en file:// (pas de fetch possible) : on tente directement
-    return location.protocol === "file:" ? "unknown" : false;
+    return false;
   }
 }
 
-function enter(key) {
-  location.replace(location.protocol === "file:" ? `./${key}/index.html` : `./${key}/`);
-}
-
-async function tryKey(key, remember) {
-  if (!isValid(key)) return false;
-  const ok = await exists(key);
-  if (!ok) return false;
-  if (remember) localStorage.setItem(KEY, key);
-  enter(key);
+async function tryHash(hash, remember) {
+  if (!isHash(hash) || !(await exists(hash))) return false;
+  if (remember) localStorage.setItem(KEY, hash);
+  location.replace(`./${hash}/`);
   return true;
 }
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
   error.textContent = "";
+  const value = normalize(pwd.value);
+  if (!value) return;
   submit.disabled = true;
-  const ok = await tryKey(normalize(pwd.value), document.getElementById("remember").checked);
+  const ok = await tryHash(await sha256(value), document.getElementById("remember").checked);
   submit.disabled = false;
   if (!ok) {
     error.textContent = "Mot de passe incorrect";
@@ -99,10 +101,14 @@ form.addEventListener("submit", async e => {
   }
 });
 
-// Accès mémorisé : redirection directe, sinon on affiche le formulaire
+// Accès mémorisé (on ne stocke que l'empreinte) : redirection directe, sinon formulaire
 (async () => {
+  if (!window.crypto?.subtle) {
+    document.body.textContent = "Cette page doit être ouverte en HTTPS (ou via localhost).";
+    return;
+  }
   const saved = localStorage.getItem(KEY);
-  if (saved && await tryKey(saved, true)) return;
+  if (saved && await tryHash(saved, true)) return;
   localStorage.removeItem(KEY);
   form.hidden = false;
   pwd.focus();

@@ -1,0 +1,56 @@
+# Publie le site sur GitHub Pages.
+# L'application (app/) est copiée dans un dossier nommé d'après le SHA-256 du secret
+# ACCESS_KEY : le mot de passe n'apparaît ainsi ni dans le dépôt, ni dans le site publié.
+# La normalisation (trim + minuscules + NFC) doit rester identique à celle de index.html.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build site
+        env:
+          ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ACCESS_KEY:-}" ]; then
+            echo "::error::Le secret ACCESS_KEY est manquant (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          HASH=$(python3 -c 'import hashlib, os, unicodedata
+          key = unicodedata.normalize("NFC", os.environ["ACCESS_KEY"].strip().lower())
+          if not key:
+              raise SystemExit("ACCESS_KEY est vide après normalisation")
+          print(hashlib.sha256(key.encode("utf-8")).hexdigest())')
+          mkdir -p _site
+          cp index.html robots.txt _site/
+          cp -R app "_site/${HASH}"
+          echo "Site construit (application publiée dans un dossier haché)."
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

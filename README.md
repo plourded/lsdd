@@ -6,20 +6,29 @@ Page web statique pour pratiquer et mémoriser la forme **Lin Sil Die Dar** (*To
 
 - **Usage strictement personnel et éducatif.** Ce dépôt est un aide-mémoire créé par un élève pour sa propre pratique. Il n'a aucun but commercial et n'est pas affilié à une école, une fédération ou un instructeur.
 - **Ne remplace pas un enseignement.** Les arts martiaux s'apprennent auprès d'un instructeur qualifié. Les noms, descriptions et regroupements présentés ici peuvent contenir des erreurs ; en cas de doute, la version de ton instructeur fait foi.
-- **Contenu de tiers.** L'affiche `lsdd/LinSilDieDar.jpg` (photos et noms des techniques) appartient à ses ayants droit respectifs (Fang Shen Do Kung Fu). Elle est incluse uniquement comme support d'étude personnel et **n'est pas couverte par la licence de ce dépôt**. Si vous êtes ayant droit et souhaitez son retrait, ouvrez une *issue* : elle sera retirée sans délai.
+- **Contenu de tiers.** L'affiche `app/LinSilDieDar.jpg` (photos et noms des techniques) appartient à ses ayants droit respectifs (Fang Shen Do Kung Fu). Elle est incluse uniquement comme support d'étude personnel et **n'est pas couverte par la licence de ce dépôt**. Si vous êtes ayant droit et souhaitez son retrait, ouvrez une *issue* : elle sera retirée sans délai.
 - **Pratique à vos risques.** L'auteur décline toute responsabilité en cas de blessure liée à la pratique.
 
 ## Accès
 
-La racine du site affiche une page de mot de passe. C'est un **simple obscurcissement, pas une sécurité** : le mot de passe correspond au nom du dossier qui contient l'application. Pour le changer, renommer ce dossier.
+La racine du site affiche une page de mot de passe. C'est un **simple obscurcissement, pas une sécurité** : le code et l'affiche restent lisibles dans ce dépôt public.
+
+Fonctionnement :
+
+- Le mot de passe est stocké dans le secret GitHub Actions `ACCESS_KEY` ; il n'apparaît ni dans le dépôt ni dans le site publié.
+- Au déploiement, l'application (`app/`) est publiée dans un dossier nommé d'après le **SHA-256** du mot de passe normalisé (espaces retirés aux extrémités, minuscules, Unicode NFC).
+- La page d'accès calcule la même empreinte dans le navigateur et redirige vers ce dossier s'il existe. Avec « Se souvenir de moi », seule l'empreinte est conservée (`localStorage`).
+
+Pour changer le mot de passe : modifier le secret `ACCESS_KEY`, puis relancer le workflow (*Actions → Deploy to GitHub Pages → Run workflow*).
 
 ## Structure
 
 ```
-index.html            Page d'accès (mot de passe)
-lsdd/index.html       Application de pratique
-lsdd/LinSilDieDar.jpg Affiche source (contenu de tiers, voir avertissement)
-robots.txt            Demande aux moteurs de recherche de ne pas indexer le site
+index.html                    Page d'accès (mot de passe)
+app/index.html                Application de pratique
+app/LinSilDieDar.jpg          Affiche source (contenu de tiers, voir avertissement)
+robots.txt                    Demande aux moteurs de recherche de ne pas indexer le site
+.github/workflows/pages.yml   Construction et publication sur GitHub Pages
 ```
 
 ## Lancer en local
@@ -28,11 +37,13 @@ robots.txt            Demande aux moteurs de recherche de ne pas indexer le site
 python3 -m http.server 8000
 ```
 
-Puis ouvrir <http://localhost:8000>.
+Puis ouvrir directement l'application : <http://localhost:8000/app/> (la page d'accès ne fonctionne qu'avec le site déployé).
 
 ## Publication (GitHub Pages)
 
-*Settings → Pages → Source : Deploy from a branch* → branche `main`, dossier `/ (root)`.
+1. *Settings → Secrets and variables → Actions → New repository secret* : nom `ACCESS_KEY`, valeur = le mot de passe.
+2. *Settings → Pages → Build and deployment → Source* : **GitHub Actions**.
+3. Pousser sur `main` (ou lancer le workflow manuellement). Le site est publié à `https://<utilisateur>.github.io/<dépôt>/`.
 
 ## Licence
 
