@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Accès restreint</title>
+<style>
+  :root { --bg: #111; --panel: #1c1c1c; --text: #eee; --muted: #999; --red: #d9302c; --bad: #f85149; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 1rem;
+  }
+  form {
+    width: 100%; max-width: 320px; background: var(--panel); border-radius: 14px;
+    padding: 2rem 1.5rem 1.5rem; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
+  }
+  form.shake { animation: shake .35s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  svg { width: 40px; height: 40px; stroke: var(--red); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { font-size: 1.1rem; font-weight: 600; margin: .8rem 0 1.4rem; }
+  input[type=password] {
+    width: 100%; padding: .8rem 1rem; font-size: 1rem; border-radius: 10px;
+    border: 1px solid #333; background: #262626; color: var(--text); outline: none;
+  }
+  input[type=password]:focus { border-color: var(--red); }
+  label { display: flex; align-items: center; gap: .5rem; justify-content: center; color: var(--muted); font-size: .85rem; margin: .9rem 0; }
+  input[type=checkbox] { accent-color: var(--red); }
+  button {
+    width: 100%; padding: .8rem; font-size: 1rem; font-weight: 600; border: 0; border-radius: 10px;
+    background: var(--red); color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: default; }
+  .error { color: var(--bad); font-size: .85rem; min-height: 1.2rem; margin-top: .8rem; }
+</style>
+</head>
+<body>
+<form id="login" autocomplete="off" hidden>
+  <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  <h1>Accès restreint</h1>
+  <input type="password" id="pwd" placeholder="Mot de passe" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+  <label><input type="checkbox" id="remember" checked> Se souvenir de moi</label>
+  <button type="submit" id="submit">Entrer</button>
+  <div class="error" id="error"></div>
+</form>
+
+<script>
+// Simple obscurcissement, PAS une sécurité : le mot de passe est le nom du dossier
+// qui contient l'application. On vérifie que ./<mot-de-passe>/ existe, puis on y va.
+// Pour changer le mot de passe, il suffit de renommer ce dossier.
+const KEY = "lsdd-key";
+const form = document.getElementById("login");
+const pwd = document.getElementById("pwd");
+const error = document.getElementById("error");
+const submit = document.getElementById("submit");
+
+const normalize = s => s.trim().toLowerCase();
+const isValid = s => /^[a-z0-9_-]+$/.test(s);
+
+async function exists(key) {
+  try {
+    const res = await fetch(`./${key}/`, { method: "HEAD", cache: "no-store" });
+    return res.ok;
+  } catch {
+    // Ouverture en file:// (pas de fetch possible) : on tente directement
+    return location.protocol === "file:" ? "unknown" : false;
+  }
+}
+
+function enter(key) {
+  location.replace(location.protocol === "file:" ? `./${key}/index.html` : `./${key}/`);
+}
+
+async function tryKey(key, remember) {
+  if (!isValid(key)) return false;
+  const ok = await exists(key);
+  if (!ok) return false;
+  if (remember) localStorage.setItem(KEY, key);
+  enter(key);
+  return true;
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  error.textContent = "";
+  submit.disabled = true;
+  const ok = await tryKey(normalize(pwd.value), document.getElementById("remember").checked);
+  submit.disabled = false;
+  if (!ok) {
+    error.textContent = "Mot de passe incorrect";
+    form.classList.remove("shake");
+    void form.offsetWidth;
+    form.classList.add("shake");
+    pwd.select();
+  }
+});
+
+// Accès mémorisé : redirection directe, sinon on affiche le formulaire
+(async () => {
+  const saved = localStorage.getItem(KEY);
+  if (saved && await tryKey(saved, true)) return;
+  localStorage.removeItem(KEY);
+  form.hidden = false;
+  pwd.focus();
+})();
+</script>
+</body>
+</html>

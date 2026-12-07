@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Lin Sil Die Dar — Pratique &amp; mémorisation</title>
+<style>
+  :root {
+    --bg: #111;
+    --panel: #1c1c1c;
+    --panel2: #262626;
+    --text: #eee;
+    --muted: #999;
+    --red: #d9302c;
+    --left: #4ea1ff;
+    --right: #ff6b5e;
+    --ok: #3fb950;
+    --bad: #f85149;
+    --img: url("LinSilDieDar.jpg");
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+    padding: .8rem 1.2rem; border-bottom: 2px solid var(--red); background: #000;
+  }
+  header h1 { margin: 0; font-size: 1.6rem; color: var(--red); letter-spacing: .03em; }
+  header h1 small { display: block; font-size: .65rem; color: #ccc; letter-spacing: .5em; text-transform: uppercase; }
+  nav { display: flex; gap: .3rem; flex-wrap: wrap; }
+  nav button, .btn {
+    background: var(--panel2); color: var(--text); border: 1px solid #333;
+    padding: .5rem .9rem; border-radius: 8px; cursor: pointer; font-size: .95rem;
+  }
+  nav button.active { background: var(--red); border-color: var(--red); }
+  .btn:hover, nav button:hover { border-color: #666; }
+  .btn.primary { background: var(--red); border-color: var(--red); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .spacer { flex: 1; }
+  .range-label { font-size: .85rem; color: #ccc; }
+  select, input[type=range] { accent-color: var(--red); }
+  select {
+    background: var(--panel2); color: var(--text); border: 1px solid #333;
+    border-radius: 6px; padding: .35rem .5rem; font-size: .9rem;
+  }
+  main { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Sprite : chaque photo est découpée dans l'affiche */
+  .shot {
+    background-image: var(--img); background-repeat: no-repeat;
+    border-radius: 6px; background-color: #ddd; position: relative;
+  }
+
+  /* --- Pratique --- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: .8rem; align-items: center;
+    background: var(--panel); padding: .6rem .8rem; border-radius: 10px; margin-bottom: 1rem;
+    font-size: .9rem;
+  }
+  .toolbar label { display: flex; align-items: center; gap: .4rem; color: #ccc; }
+  .stage { display: grid; grid-template-columns: 1fr minmax(240px, 360px) 1fr; gap: 1rem; align-items: center; }
+  .side { display: flex; flex-direction: column; align-items: center; gap: .4rem; opacity: .55; cursor: pointer; transition: opacity .2s; }
+  .side:hover { opacity: .9; }
+  .side .shot { width: 110px; }
+  .side .lbl { font-size: .75rem; color: var(--muted); text-align: center; max-width: 160px; }
+  .main-card { background: var(--panel); border-radius: 12px; padding: 1rem; text-align: center; }
+  .main-card .shot { width: 100%; cursor: pointer; }
+  .counter { font-size: .85rem; color: var(--muted); margin-bottom: .4rem; display: flex; justify-content: space-between; }
+  .name { font-size: 1.35rem; font-weight: 700; line-height: 1.35; min-height: 3.8rem; margin-top: .8rem; }
+  .name .l { color: var(--left); }
+  .name .r { color: var(--right); }
+  .note { color: #f0c36b; font-size: .85rem; margin-top: .4rem; min-height: 1.1rem; }
+  .rep {
+    display: inline-block; background: #f0c36b; color: #111; font-weight: 700;
+    border-radius: 999px; padding: 0 .55rem; margin-left: .3rem; font-size: .8rem;
+  }
+  .hidden-mask[hidden], .countdown[hidden] { display: none; }
+  .countdown { position: absolute; inset: 0; pointer-events: none; }
+  .cd-sec {
+    position: absolute; top: .5rem; right: .5rem;
+    min-width: 2.6rem; height: 2.6rem; padding: 0 .4rem; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .7); color: #fff; font-size: 1.4rem; font-weight: 700;
+    font-variant-numeric: tabular-nums; transition: background .2s;
+  }
+  .cd-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(0, 0, 0, .45); border-radius: 0 0 6px 6px; overflow: hidden; }
+  .cd-bar div { height: 100%; background: var(--red); }
+  .countdown.soon .cd-sec { background: var(--red); }
+  .hidden-mask {
+    position: absolute; inset: 0; background: #2a2a2a; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; color: #aaa; font-size: .9rem; padding: 1rem;
+  }
+  .name.masked { color: #666; font-weight: 400; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .controls { display: flex; justify-content: center; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+  .main-card .controls { flex-direction: column; align-items: center; gap: .5rem; }
+  .ctrl-row { display: flex; justify-content: center; align-items: center; gap: .5rem; }
+  .main-card .controls .btn { min-width: 3rem; font-size: 1.1rem; }
+  .main-card .controls .btn.play { min-width: 4.5rem; min-height: 3.2rem; font-size: 1.5rem; border-radius: 12px; }
+  .main-card .sub-row .btn { min-width: 2.6rem; font-size: .95rem; padding: .4rem .7rem; background: transparent; border-color: transparent; }
+  .main-card .sub-row .btn:hover { background: var(--panel2); }
+  .main-row { display: grid; grid-template-columns: 1fr auto auto auto 1fr; width: 100%; }
+  #btnFirst { justify-self: start; }
+  #btnLoop { justify-self: end; }
+  #btnDisplay { display: inline-flex; align-items: center; gap: .35rem; }
+  #btnDisplay .chevron { width: .8em; height: .8em; opacity: .6; }
+  .menu .opt { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+  .menu .opt small { color: var(--muted); font-weight: 400; margin-left: .2rem; }
+  #displayMenu { left: 0; transform: none; }
+  #btnTempo { display: inline-flex; align-items: center; gap: .35rem; font-variant-numeric: tabular-nums; }
+  #btnTempo .chevron { width: .8em; height: .8em; opacity: .6; }
+  .dropdown { position: relative; }
+  .menu {
+    position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 20;
+    background: var(--panel2); border: 1px solid #3a3a3a; border-radius: 10px; padding: .3rem;
+    display: flex; flex-direction: column; min-width: 6rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  }
+  .menu[hidden] { display: none; }
+  .menu button {
+    background: none; border: 0; color: var(--text); padding: .55rem .9rem; border-radius: 6px;
+    font-size: .95rem; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums;
+    display: flex; justify-content: space-between; gap: 1rem;
+  }
+  .menu button:hover { background: #333; }
+  .menu button[aria-selected="true"] { color: var(--red); font-weight: 700; }
+  .menu button[aria-selected="true"]::after { content: "✓"; }
+  .icon { width: 1.1em; height: 1.1em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn.toggle[aria-pressed="false"] { color: var(--muted); }
+  #btnLoop[aria-pressed="true"] { color: var(--red); }
+  .progress { height: 6px; background: #333; border-radius: 3px; margin-top: 1rem; overflow: hidden; }
+  .progress div { height: 100%; background: #777; transition: width .25s; }
+  .glossary { margin-top: 1rem; background: var(--panel); border-radius: 10px; padding: .8rem 1rem; font-size: .88rem; }
+  .glossary summary { cursor: pointer; font-size: .9rem; color: var(--muted); font-weight: 600; }
+  .glossary[open] summary { margin-bottom: .4rem; }
+  .glossary dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: .25rem .8rem; }
+  .glossary dt { font-weight: 700; }
+  .glossary dd { margin: 0; color: #ccc; }
+
+  .strip { display: flex; gap: 6px; overflow-x: auto; padding: .8rem 0 .4rem; margin-top: 1rem; scroll-behavior: smooth; }
+  .strip .thumb { flex: 0 0 auto; width: 54px; cursor: pointer; text-align: center; font-size: .7rem; color: var(--muted); }
+  .strip .thumb .shot { width: 54px; outline: 2px solid transparent; }
+  .strip .thumb.current .shot { outline-color: var(--red); }
+  .strip .thumb.out { opacity: .25; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #444; margin-left: 3px; vertical-align: middle; }
+  .dot.m1 { background: #8a5; } .dot.m2 { background: #6c4; } .dot.m3 { background: var(--ok); }
+
+  /* --- Quiz --- */
+  .quiz-card { background: var(--panel); border-radius: 12px; padding: 1.2rem; max-width: 820px; margin: 0 auto; }
+  .quiz-q { text-align: center; margin-bottom: 1rem; }
+  .quiz-q .shot { width: 200px; margin: 0 auto; }
+  .quiz-q h2 { font-size: 1.1rem; margin: 0 0 .8rem; color: #ccc; font-weight: 500; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .options button {
+    background: var(--panel2); border: 2px solid #333; color: var(--text); border-radius: 10px;
+    padding: .8rem; font-size: 1rem; cursor: pointer; text-align: center; line-height: 1.35;
+  }
+  .options button:hover:not(:disabled) { border-color: #777; }
+  .options button.correct { border-color: var(--ok); background: #183a20; }
+  .options button.wrong { border-color: var(--bad); background: #3d1717; }
+  .options.images { grid-template-columns: repeat(4, 1fr); }
+  .options.images button { padding: .4rem; }
+  .options.images .shot { width: 100%; }
+  .options .l { color: var(--left); } .options .r { color: var(--right); }
+  .feedback { text-align: center; min-height: 2rem; margin-top: 1rem; font-weight: 600; }
+  .feedback.ok { color: var(--ok); } .feedback.bad { color: var(--bad); }
+  .score { display: flex; justify-content: center; gap: 1.5rem; color: var(--muted); font-size: .9rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .score b { color: var(--text); }
+
+  /* --- Vue d'ensemble --- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .8rem; }
+  .grid .cell { background: var(--panel); border-radius: 8px; padding: .5rem; cursor: pointer; }
+  .grid .cell .shot { width: 100%; }
+  .grid .cell .cap { font-size: .78rem; text-align: center; margin-top: .4rem; min-height: 2.2rem; line-height: 1.3; }
+  .grid .cell .cap .l { color: var(--left); } .grid .cell .cap .r { color: var(--right); }
+  .grid .cell .num { font-size: .7rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .grid.hide-names .cell:not(.revealed) .cap { color: transparent; background: #2a2a2a; border-radius: 4px; }
+  .grid.hide-names .cell:not(.revealed) .cap span { color: transparent; }
+  .bloc-title { grid-column: 1 / -1; margin: .8rem 0 0; color: var(--red); font-size: .95rem; border-bottom: 1px solid #333; padding-bottom: .2rem; }
+
+  .help { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 1rem; }
+  kbd { background: #333; border-radius: 4px; padding: 0 .35rem; font-size: .75rem; border: 1px solid #444; }
+
+  .short, .mobile-only { display: none; }
+  button, .shot, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+  /* ===== Mobile : priorité à l'image, au nom et aux contrôles ===== */
+  @media (max-width: 760px) {
+    .full, .desktop-only, header h1 small { display: none; }
+    .short { display: inline; }
+    .mobile-only { display: revert; }
+    .help.mobile-only { display: block; }
+
+    header {
+      gap: .5rem; padding: .5rem .6rem;
+      padding-top: max(.5rem, env(safe-area-inset-top));
+      position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { font-size: 1.1rem; }
+    nav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; }
+    nav button { padding: .4rem .2rem; font-size: .78rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+    nav button .ico { font-size: 1rem; }
+    .range-label { flex: 1; min-width: 0; display: flex; }
+    .range-label select { width: 100%; min-width: 0; font-size: .8rem; }
+
+    main { padding: .5rem .5rem 1rem; }
+
+    .stage { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .side { display: none; }
+    .main-card { padding: .6rem .6rem .4rem; }
+    .counter { font-size: .78rem; gap: .5rem; }
+    .counter span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* L'image s'adapte à la hauteur de l'écran pour laisser voir le nom et les contrôles */
+    .main-card .shot { width: min(100%, calc((100svh - 24rem) * 122 / 190)); min-width: 140px; margin: 0 auto; }
+    .name { font-size: 1.15rem; min-height: 3rem; margin-top: .5rem; }
+    .note { font-size: .8rem; }
+    .progress { margin-top: .5rem; }
+
+    /* Contrôles fixés en bas, à portée de pouce */
+    #practice { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+    .main-card .controls {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; margin: 0;
+      background: #000; border-top: 1px solid #333;
+      padding: .5rem .6rem calc(.5rem + env(safe-area-inset-bottom));
+    }
+    .main-card .controls { gap: .4rem; align-items: stretch; }
+    .ctrl-row { gap: .35rem; }
+    .main-card .controls .btn { flex: 1; min-width: 0; min-height: 3.2rem; font-size: 1.25rem; padding: .5rem 0; }
+    .main-card .controls .btn.play { font-size: 1.6rem; }
+    .main-row { grid-template-columns: 1fr 1fr 1.6fr 1fr 1fr; }
+    #btnFirst, #btnLoop { justify-self: stretch; }
+    .main-card .sub-row .btn { min-height: 2.5rem; font-size: 1.05rem; padding: .3rem 0; }
+    .main-card .sub-row .dropdown { flex: 1.6; display: flex; }
+    .main-card .sub-row .dropdown .btn { justify-content: center; }
+
+    .glossary { padding: .6rem .8rem; font-size: .82rem; margin-top: .6rem; }
+    .strip { margin-top: .4rem; padding-top: .5rem; }
+    .strip .thumb, .strip .thumb .shot { width: 44px; }
+
+    /* Quiz */
+    .quiz-card { padding: .7rem; }
+    .score { gap: .8rem; font-size: .8rem; margin-bottom: .5rem; }
+    .quiz-q { margin-bottom: .6rem; }
+    .quiz-q h2 { font-size: .95rem; margin-bottom: .5rem; }
+    .quiz-q #qnShot { width: min(170px, calc(32svh * 122 / 190)); }
+    .quiz-q #qxShot { width: min(110px, calc(22svh * 122 / 190)) !important; }
+    #qxName { font-size: .95rem !important; margin-top: .3rem; }
+    .options { gap: .4rem; }
+    .options button { padding: .6rem .3rem; font-size: .85rem; }
+    .options.images { grid-template-columns: repeat(4, 1fr); }
+    .options.images button { padding: .25rem; }
+    .feedback { margin-top: .6rem; min-height: 1.5rem; font-size: .9rem; }
+    .quiz-card .controls { margin-top: .5rem; }
+    .quiz-card .controls .btn { width: 100%; min-height: 3rem; }
+
+    /* Vue d'ensemble */
+    .grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: .4rem; }
+    .grid .cell { padding: .3rem; }
+    .grid .cell .cap { font-size: .66rem; min-height: 1.8rem; }
+  }
+
+  /* Téléphone en paysage : image à côté du nom */
+  @media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+    .main-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr auto; column-gap: 1rem; text-align: left; }
+    .main-card .counter { grid-column: 1 / -1; }
+    .main-card .shot { grid-row: 2 / span 3; width: calc((100svh - 9rem) * 122 / 190); min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lin Sil Die Dar<small>Total Attack Theory</small></h1>
+  <nav>
+    <button data-view="practice" class="active"><span class="ico">🥋</span> <span class="full">Pratique</span><span class="short">Pratique</span></button>
+    <button data-view="quiz-name"><span class="ico">❓</span> <span class="full">Quiz : nommer</span><span class="short">Nommer</span></button>
+    <button data-view="quiz-next"><span class="ico">➡️</span> <span class="full">Quiz : la suivante</span><span class="short">Suivante</span></button>
+    <button data-view="overview"><span class="ico">🗂️</span> <span class="full">Vue d'ensemble</span><span class="short">Tout</span></button>
+  </nav>
+  <div class="spacer"></div>
+  <label class="range-label"><span class="full">Travailler :</span>
+    <select id="range"></select>
+  </label>
+</header>
+
+<main>
+  <!-- PRATIQUE -->
+  <section id="practice" class="view active">
+
+    <div class="stage">
+      <div class="side" id="prevSide"><div class="shot"></div><div class="lbl"></div></div>
+      <div class="main-card">
+        <div class="counter"><span id="stepNum"></span><span id="blocName"></span></div>
+        <div class="shot" id="mainShot">
+          <div class="hidden-mask" id="shotMask" hidden>Visualise le geste…<br>(Entrée pour voir)</div>
+          <div class="countdown" id="countdown" hidden>
+            <span class="cd-sec" id="cdSec"></span>
+            <div class="cd-bar"><div id="cdFill"></div></div>
+          </div>
+        </div>
+        <div class="name" id="mainName"></div>
+        <div class="note" id="mainNote"></div>
+        <div class="controls">
+          <div class="ctrl-row main-row">
+            <button class="btn" id="btnFirst" title="Recommencer (Home)">⏮</button>
+            <button class="btn" id="btnPrev" title="Précédente (←)">❮</button>
+            <button class="btn primary play" id="btnPlay" title="Lecture / pause (Espace)">▶</button>
+            <button class="btn" id="btnNext" title="Suivante (→)">❯</button>
+            <button class="btn toggle" id="btnLoop" title="Boucler (R)"><svg class="icon" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+          </div>
+          <div class="ctrl-row sub-row">
+            <button class="btn toggle" id="btnVoice" title="Annonce vocale (V)"></button>
+            <div class="dropdown">
+              <button class="btn" id="btnDisplay" title="Afficher (A)" aria-haspopup="listbox" aria-expanded="false">
+                <span id="displayIcon"></span>
+                <svg class="icon chevron" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+              </button>
+              <div class="menu" id="displayMenu" role="listbox" hidden></div>
+            </div>
+            <div class="dropdown">
+              <button class="btn" id="btnTempo" title="Tempo ( - / + )" aria-haspopup="listbox" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>
+                <span id="tempoLabel"></span>
+                <svg class="icon chevron" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+              </button>
+              <div class="menu" id="tempoMenu" role="listbox" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+      <div class="side" id="nextSide"><div class="shot"></div><div class="lbl"></div></div>
+    </div>
+
+    <details class="glossary" id="glossaryBox" open><summary>Termes</summary><div id="glossary"></div></details>
+    <div class="strip" id="strip"></div>
+    <div class="help desktop-only">
+      <kbd>←</kbd> <kbd>→</kbd> naviguer · <kbd>Espace</kbd> lecture / pause · <kbd>Entrée</kbd> révéler / masquer · <kbd>V</kbd> son · <kbd>R</kbd> boucle · <kbd>A</kbd> affichage · <kbd>-</kbd> <kbd>+</kbd> tempo · <kbd>Début</kbd> retour au départ
+    </div>
+    <div class="help mobile-only">Glisse l'image ← → pour naviguer · touche-la pour révéler</div>
+  </section>
+
+  <!-- QUIZ NOMMER -->
+  <section id="quiz-name" class="view">
+    <div class="quiz-card">
+      <div class="score" id="scoreName"></div>
+      <div class="quiz-q">
+        <h2>Quelle est cette technique ?</h2>
+        <div class="shot" id="qnShot"></div>
+        <div style="color:var(--muted);font-size:.85rem;margin-top:.5rem" id="qnHint"></div>
+      </div>
+      <div class="options" id="qnOptions"></div>
+      <div class="feedback" id="qnFeedback"></div>
+      <div class="controls"><button class="btn primary" id="qnNext">Question suivante ▶</button></div>
+    </div>
+  </section>
+
+  <!-- QUIZ SUIVANTE -->
+  <section id="quiz-next" class="view">
+    <div class="quiz-card">
+      <div class="score" id="scoreNext"></div>
+      <div class="quiz-q">
+        <h2>Après cette technique, laquelle vient ensuite ?</h2>
+        <div class="shot" id="qxShot" style="width:150px"></div>
+        <div class="name" id="qxName" style="font-size:1.05rem;min-height:0"></div>
+      </div>
+      <div class="options images" id="qxOptions"></div>
+      <div class="feedback" id="qxFeedback"></div>
+      <div class="controls"><button class="btn primary" id="qxNext">Question suivante ▶</button></div>
+    </div>
+  </section>
+
+  <!-- VUE D'ENSEMBLE -->
+  <section id="overview" class="view">
+    <div class="toolbar">
+      <label><input type="checkbox" id="hideNames"> Cacher les noms (clic pour révéler)</label>
+      <div class="spacer"></div>
+      <button class="btn" id="resetMastery">Réinitialiser la maîtrise</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="help">Le point coloré indique ton niveau de maîtrise (gagné dans les quiz). Clic sur une image pour l'ouvrir en mode Pratique.</p>
+  </section>
+</main>
+
+<script>
+// Dimensions de référence de l'affiche (proportionnelles à l'image 4032×3024)
+const W = 1568, H = 1176, CW = 122;
+const ROWS = [
+  { yl: 122, yr: 114, h: 190, xs: [20, 160, 298, 436, 573, 711, 850, 988, 1128, 1272, 1418] },
+  { yl: 372, yr: 366, h: 190, xs: [20, 160, 300, 440, 578, 715, 852, 988, 1128, 1270, 1416] },
+  { yl: 621, yr: 615, h: 192, xs: [14, 154, 298, 438, 578, 718, 855, 990, 1130, 1270, 1418] },
+  { yl: 876, yr: 872, h: 200, xs: [10, 150, 292, 433, 575, 715, 855, 995] },
+];
+
+const STEPS = [
+  ["Ready Position"],
+  ["Left Pak Sao"],
+  ["Left Pak Sao / Right Chung Choie"],
+  ["Right Goang Sao / Left Chung Choie"],
+  ["Left Die Jeong / Right Chung Choie"],
+  ["Right High Taun Sao / Left Chung Choie"],
+  ["Left Goang Sao / Right Chung Choie"],
+  ["Right Die Jeong / Left Chung Choie"],
+  ["Right Bong Sao / Left Pak Sao"],
+  ["Left Lop Sao / Right Qua Choie"],
+  ["Right Lop Sao / Left Chung Choie"],
+  ["Left Phon Sao (A) / Right Chung Choie"],
+  ["Right Phon Sao (B) / Left Chung Choie", "Répéter B et C"],
+  ["Left Phon Sao (C) / Right Chung Choie", "Répéter B et C"],
+  ["Left Bong Sao / Right Pak Sao"],
+  ["Right Lop Sao / Left Qua Choie"],
+  ["Left Lop Sao / Right Chung Choie"],
+  ["Right Phon Sao (A) / Left Chung Choie"],
+  ["Left Phon Sao (B) / Right Chung Choie", "Répéter B et C"],
+  ["Right Phon Sao (C) / Left Chung Choie", "Répéter B et C"],
+  ["Left Hueng Sao / Right Chung Choie"],
+  ["Right Hueng Sao / Left Chung Choie"],
+  ["Left Phon Sao / Right Qua Choie"],
+  ["Right Phon Sao / Left Qua Choie"],
+  ["Left Hueng Sao / Right Jun Jeong"],
+  ["Right Hueng Sao / Left Jun Jeong"],
+  ["Left Side Goang Sao / Right Chung Choie"],
+  ["Right Side Goang Sao / Left Chung Choie"],
+  ["Left High Taun Sao / Right Chung Choie"],
+  ["Right Die Jeong / Left Chung Choie"],
+  ["Left Hueng Sao / Right Chung Choie"],
+  ["Right High Taun Sao / Left Chung Choie"],
+  ["Left Die Jeong / Right Chung Choie"],
+  ["Left Biu Jee (A)", "Répéter A et B cinq fois"],
+  ["Right Biu Jee (B)", "Répéter A et B cinq fois"],
+  ["Right High Taun Sao (C)", "C, D, E : une seule rotation continue"],
+  ["Right Fook Sao (D)", "C, D, E : une seule rotation continue"],
+  ["Right Pak Sao (E)", "C, D, E : une seule rotation continue"],
+  ["Come back to closed fist position"],
+  ["Open palms, knees bent"],
+  ["Push down with palms, straighten knees, return to ready position"],
+];
+
+// Regroupement suggéré en blocs pour mémoriser par morceaux (indices 0-based, fin incluse)
+const BLOCS = [
+  { name: "Ouverture", from: 0, to: 1 },
+  { name: "Bloc 1 · Pak / Goang / Die Jeong / Taun", from: 2, to: 7 },
+  { name: "Bloc 2 · Bong & Lop (droite)", from: 8, to: 10 },
+  { name: "Bloc 3 · Phon Sao gauche A-B-C", from: 11, to: 13 },
+  { name: "Bloc 4 · Bong & Lop (gauche)", from: 14, to: 16 },
+  { name: "Bloc 5 · Phon Sao droite A-B-C", from: 17, to: 19 },
+  { name: "Bloc 6 · Hueng Sao", from: 20, to: 21 },
+  { name: "Bloc 7 · Phon + Qua / Hueng + Jun Jeong", from: 22, to: 25 },
+  { name: "Bloc 8 · Side Goang Sao", from: 26, to: 27 },
+  { name: "Bloc 9 · Taun / Die Jeong / Hueng", from: 28, to: 32 },
+  { name: "Bloc 10 · Biu Jee & rotation C-D-E", from: 33, to: 37 },
+  { name: "Fermeture", from: 38, to: 40 },
+];
+
+// Équivalents usuels (orthographes Wing Chun courantes) — à valider avec ton instructeur
+const GLOSSARY = {
+  "Pak Sao": "Main qui frappe / claque : parade en tapant le bras adverse.",
+  "Chung Choie": "Coup de poing vertical direct sur la ligne centrale.",
+  "Goang Sao": "(Gan Sao) Bras qui balaie / fauche vers le bas et l'extérieur.",
+  "Side Goang Sao": "Goang Sao en posture latérale, bras écartés.",
+  "Die Jeong": "(Dai Jeung) Frappe de paume basse.",
+  "Taun Sao": "(Tan Sao) Paume vers le haut, dévie l'attaque.",
+  "Bong Sao": "Bras en aile : coude haut, avant-bras incliné.",
+  "Lop Sao": "Main qui saisit et tire le bras adverse.",
+  "Qua Choie": "(Kwa Kuen) Coup de poing en revers (backfist).",
+  "Phon Sao": "Mains qui roulent / s'enroulent l'une sur l'autre (séquence A-B-C).",
+  "Hueng Sao": "(Huen Sao) Main qui décrit un cercle autour du poignet.",
+  "Jun Jeong": "Frappe de paume verticale / latérale.",
+  "Biu Jee": "Doigts qui piquent, main tendue.",
+  "Fook Sao": "Main qui contrôle, posée sur le bras adverse.",
+};
+
+// Calcul des découpes
+const CELLS = ROWS.flatMap(row => row.xs.map(x => ({ x, y: row.yl + (row.yr - row.yl) * (x / W), h: row.h })));
+STEPS.forEach((s, i) => {
+  STEPS[i] = { idx: i, name: s[0], note: s[1] || "", ...CELLS[i] };
+});
+
+function paint(el, i) {
+  const s = STEPS[i];
+  el.style.aspectRatio = `${CW} / ${s.h}`;
+  el.style.backgroundSize = `${(W / CW) * 100}% auto`;
+  el.style.backgroundPosition = `${(s.x / (W - CW)) * 100}% ${(s.y / (H - s.h)) * 100}%`;
+}
+
+function fmt(name) {
+  return name.split(" / ").map(part => {
+    const esc = part.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    if (/^Left\b/.test(part)) return `<span class="l">${esc}</span>`;
+    if (/^Right\b/.test(part)) return `<span class="r">${esc}</span>`;
+    return `<span>${esc}</span>`;
+  }).join("<br>");
+}
+
+const blocOf = i => BLOCS.find(b => i >= b.from && i <= b.to);
+const $ = id => document.getElementById(id);
+
+// --- Maîtrise (localStorage) ---
+const MKEY = "lsdd-mastery";
+let mastery = JSON.parse(localStorage.getItem(MKEY) || "{}");
+const getM = i => mastery[i] || 0;
+function setM(i, v) { mastery[i] = Math.max(0, Math.min(3, v)); localStorage.setItem(MKEY, JSON.stringify(mastery)); }
+
+// --- Préférences (son, boucle) ---
+const PKEY = "lsdd-prefs";
+const prefs = { voice: true, loop: true, tempo: 4, display: "both", ...JSON.parse(localStorage.getItem(PKEY) || "{}") };
+const TEMPOS = [2, 3, 4, 5, 6, 8, 10, 12];
+
+// --- Plage de travail ---
+const rangeSel = $("range");
+rangeSel.innerHTML = `<option value="all">Toute la forme (1–${STEPS.length})</option>` +
+  BLOCS.map((b, i) => `<option value="${i}">${b.name} (${b.from + 1}–${b.to + 1})</option>`).join("") +
+  BLOCS.slice(0, -1).map((b, i) => `<option value="upto${i + 1}">Cumulatif : début → ${BLOCS[i + 1].name.split(" ·")[0]}</option>`).join("");
+let range = { from: 0, to: STEPS.length - 1 };
+function updateRange() {
+  const v = rangeSel.value;
+  if (v === "all") range = { from: 0, to: STEPS.length - 1 };
+  else if (v.startsWith("upto")) range = { from: 0, to: BLOCS[+v.slice(4)].to };
+  else range = { from: BLOCS[+v].from, to: BLOCS[+v].to };
+  localStorage.setItem("lsdd-range", v);
+}
+rangeSel.value = localStorage.getItem("lsdd-range") || "all";
+if (!rangeSel.value) rangeSel.value = "all";
+updateRange();
+const inRange = i => i >= range.from && i <= range.to;
+
+// --- Navigation entre vues ---
+let currentView = "practice";
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+function showView(v) {
+  currentView = v;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === v));
+  if (v !== "practice") stopAuto();
+  if (v === "quiz-name") newNameQ();
+  if (v === "quiz-next") newNextQ();
+  if (v === "overview") renderGrid();
+}
+
+// ================= PRATIQUE =================
+// Groupes à répéter (indices 0-based) ; times = nombre total de passages
+const REPEATS = [
+  { from: 12, to: 13, times: 2 }, // Left Phon Sao B-C : « Repeat B and C »
+  { from: 18, to: 19, times: 2 }, // Right Phon Sao B-C : « Repeat B and C »
+  { from: 33, to: 34, times: 5 }, // Biu Jee A-B : « Repeat A and B five times »
+];
+
+let cur = range.from;
+let seq = [];  // séquence réellement pratiquée, répétitions incluses
+let pos = 0;   // position dans seq (-1 si étape hors plage sélectionnée)
+let revealed = false;
+let timer = null;
+
+function buildSeq() {
+  seq = [];
+  for (let i = range.from; i <= range.to; i++) {
+    const g = REPEATS.find(r => i >= r.from && i <= r.to && r.from >= range.from && r.to <= range.to);
+    seq.push(g ? { idx: i, rep: 1, times: g.times } : { idx: i });
+    if (g && i === g.to) {
+      for (let r = 2; r <= g.times; r++)
+        for (let j = g.from; j <= g.to; j++) seq.push({ idx: j, rep: r, times: g.times });
+    }
+  }
+}
+
+const strip = $("strip");
+STEPS.forEach((s, i) => {
+  const t = document.createElement("div");
+  t.className = "thumb";
+  t.innerHTML = `<div class="shot"></div><div>${i + 1}<span class="dot"></span></div>`;
+  paint(t.querySelector(".shot"), i);
+  t.addEventListener("click", () => go(i));
+  strip.appendChild(t);
+});
+
+// Graphies phonétiques pour la synthèse vocale anglaise (sinon certains mots sont épelés)
+// Expressions remplacées avant les mots isolés.
+// Biu Jee : « bew » (/bjuː/, une syllabe comme « few ») + lettre G avec ton montant (le « ? » donne l'intonation)
+const PHONETIC_PHRASES = { "Biu Jee": "Bew G?" };
+const PHONETIC = {
+  Sao: "Sow", Choie: "Choy", Jeong: "Jung", Goang: "Gong",
+  Taun: "Tahn", Hueng: "Hoon", Qua: "Kwa", Phon: "Fon", Die: "Dye",
+};
+function speak(text) {
+  if (!prefs.voice || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  // Pour la voix : on retire les lettres de répétition (A), (B)… et les Chung Choie
+  // d'accompagnement, implicites quand ils suivent une autre technique.
+  const parts = text.replace(/ ?\(\w\)/g, "").split(" / ");
+  const kept = parts.length > 1 ? parts.filter(p => !/\bChung Choie$/.test(p)) : parts;
+  let spoken = (kept.length ? kept : parts).join(", ");
+  for (const [phrase, say] of Object.entries(PHONETIC_PHRASES)) spoken = spoken.split(phrase).join(say);
+  spoken = spoken.replace(/\b[A-Z][a-z]+\b/g, w => PHONETIC[w] || w);
+  const u = new SpeechSynthesisUtterance(spoken);
+  u.lang = "en-US"; u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+
+function renderPractice() {
+  const s = STEPS[cur];
+  const mode = prefs.display;
+  const shot = $("mainShot");
+  paint(shot, cur);
+  $("shotMask").hidden = !(mode === "name" && !revealed);
+  const nameEl = $("mainName");
+  if (mode === "image" && !revealed) {
+    nameEl.className = "name masked";
+    nameEl.textContent = "Quel est le nom ? (Entrée pour révéler)";
+  } else {
+    nameEl.className = "name";
+    nameEl.innerHTML = fmt(s.name);
+  }
+  const item = pos >= 0 ? seq[pos] : { idx: cur };
+  $("mainNote").innerHTML = (s.note ? "↻ " + s.note : "") +
+    (item.rep ? ` <span class="rep">passage ${item.rep} / ${item.times}</span>` : "");
+  $("stepNum").textContent = `Étape ${cur + 1} / ${STEPS.length}`;
+  $("blocName").textContent = blocOf(cur).name;
+  const progress = pos >= 0 ? pos / Math.max(1, seq.length - 1) : 0;
+  $("progressBar").style.width = `${Math.round(progress * 100)}%`;
+
+  const sides = [["prevSide", pos - 1, "◀ "], ["nextSide", pos + 1, ""]];
+  sides.forEach(([id, p, pre]) => {
+    const el = $(id);
+    if (pos < 0 || p < 0 || p >= seq.length) { el.style.visibility = "hidden"; return; }
+    const i = seq[p].idx;
+    el.style.visibility = "visible";
+    paint(el.querySelector(".shot"), i);
+    const rep = seq[p].rep ? ` (${seq[p].rep}/${seq[p].times})` : "";
+    el.querySelector(".lbl").textContent = ((mode === "both" || revealed) ? `${i + 1}. ${STEPS[i].name}` : `${pre}${i + 1}`) + rep;
+    el.onclick = () => goPos(p);
+  });
+
+  // Glossaire des termes présents
+  const terms = Object.keys(GLOSSARY).filter(t => s.name.includes(t))
+    .filter((t, _, arr) => !(t === "Goang Sao" && arr.includes("Side Goang Sao")));
+  const showGloss = mode === "both" || revealed;
+  $("glossary").innerHTML = (terms.length && showGloss)
+    ? `<dl>${terms.map(t => `<dt>${t}</dt><dd>${GLOSSARY[t]}</dd>`).join("")}</dl>`
+    : `<span style="color:var(--muted)">${showGloss ? "Position de base." : "Masqué tant que le nom n'est pas révélé."}</span>`;
+
+  strip.querySelectorAll(".thumb").forEach((t, i) => {
+    t.classList.toggle("current", i === cur);
+    t.classList.toggle("out", !inRange(i));
+    t.querySelector(".dot").className = "dot m" + getM(i);
+  });
+  const ct = strip.children[cur];
+  strip.scrollLeft = ct.offsetLeft - strip.clientWidth / 2 + ct.clientWidth / 2;
+
+  $("btnPrev").disabled = pos <= 0 && !prefs.loop;
+  $("btnNext").disabled = pos >= seq.length - 1 && !prefs.loop;
+}
+
+function show(announce) {
+  revealed = false;
+  renderPractice();
+  if (timer) resetCountdown();
+  if (announce && prefs.display !== "image") speak(STEPS[cur].name);
+}
+// Aller à une position de la séquence (répétitions incluses)
+function goPos(p, announce = true) {
+  pos = p;
+  cur = seq[p].idx;
+  show(announce);
+}
+// Aller à une étape de la forme (premier passage)
+function go(i, announce = true) {
+  pos = seq.findIndex(it => it.idx === i);
+  cur = i;
+  show(announce);
+}
+function next() {
+  if (pos < 0) goPos(0);
+  else if (pos >= seq.length - 1) {
+    if (prefs.loop) goPos(0); else stopAuto();
+  } else goPos(pos + 1);
+}
+function prev() {
+  if (pos < 0) goPos(0);
+  else if (pos <= 0) {
+    if (prefs.loop) goPos(seq.length - 1);
+  } else goPos(pos - 1);
+}
+function toggleReveal() {
+  if (prefs.display === "both") return;
+  revealed = !revealed;
+  renderPractice();
+  if (revealed) speak(STEPS[cur].name);
+}
+// Lecture auto : une échéance + un tic fréquent, pour que le compte à rebours
+// affiché et le passage à la technique suivante restent synchronisés.
+let deadline = 0;
+const tempoMs = () => prefs.tempo * 1000;
+function resetCountdown() {
+  deadline = Date.now() + tempoMs();
+  updateCountdown();
+}
+function updateCountdown() {
+  const remaining = Math.max(0, deadline - Date.now());
+  $("cdSec").textContent = Math.ceil(remaining / 1000);
+  $("cdFill").style.width = `${(remaining / tempoMs()) * 100}%`;
+  $("countdown").classList.toggle("soon", remaining <= 1000);
+}
+function tick() {
+  if (Date.now() >= deadline) next(); // next() réarme l'échéance via show(), ou arrête la lecture
+  else updateCountdown();
+}
+function startAuto() {
+  clearInterval(timer);
+  timer = setInterval(tick, 50);
+  resetCountdown();
+  $("countdown").hidden = false;
+  keepAwake(true);
+  $("btnPlay").textContent = "⏸";
+}
+function stopAuto() {
+  clearInterval(timer); timer = null;
+  $("countdown").hidden = true;
+  keepAwake(false);
+  $("btnPlay").textContent = "▶";
+}
+
+$("btnNext").onclick = next;
+$("btnPrev").onclick = prev;
+
+// Annonce l'étape courante dès le démarrage : ça débloque aussi la voix sur iOS,
+// qui exige un premier énoncé déclenché par un geste de l'utilisateur.
+function togglePlay() {
+  if (timer) { stopAuto(); return; }
+  if (prefs.display !== "image") speak(STEPS[cur].name);
+  startAuto();
+}
+
+// Garde l'écran allumé pendant la lecture (téléphone posé pendant la pratique)
+let wakeLock = null;
+async function keepAwake(on) {
+  if (!("wakeLock" in navigator)) return;
+  try {
+    if (on && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } else if (!on && wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch { wakeLock = null; }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && timer) keepAwake(true);
+});
+
+// Balayage horizontal sur l'image : suivante / précédente
+let touchStart = null;
+$("mainShot").addEventListener("touchstart", e => {
+  const t = e.touches[0];
+  touchStart = { x: t.clientX, y: t.clientY };
+}, { passive: true });
+$("mainShot").addEventListener("touchend", e => {
+  if (!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    e.preventDefault();
+    if (dx < 0) next(); else prev();
+  }
+});
+
+if (window.matchMedia("(max-width: 760px)").matches) $("glossaryBox").open = false;
+
+$("btnFirst").onclick = () => go(range.from);
+$("mainShot").onclick = toggleReveal;
+$("mainName").onclick = toggleReveal;
+
+// Boutons bascule son / boucle, mémorisés d'une visite à l'autre
+const SPEAKER = `<path d="M11 5 6 9H3v6h3l5 4z"/>`;
+const ICON_VOICE_ON = `<svg class="icon" viewBox="0 0 24 24">${SPEAKER}<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
+const ICON_VOICE_OFF = `<svg class="icon" viewBox="0 0 24 24">${SPEAKER}<path d="M16 9l6 6M22 9l-6 6"/></svg>`;
+function renderToggles() {
+  const v = $("btnVoice"), l = $("btnLoop");
+  v.innerHTML = prefs.voice ? ICON_VOICE_ON : ICON_VOICE_OFF;
+  v.title = prefs.voice ? "Couper l'annonce vocale (V)" : "Activer l'annonce vocale (V)";
+  v.setAttribute("aria-pressed", prefs.voice);
+  l.title = prefs.loop ? "Boucle activée (R)" : "Boucle désactivée (R)";
+  l.setAttribute("aria-pressed", prefs.loop);
+}
+function setPref(key, value) {
+  prefs[key] = value;
+  localStorage.setItem(PKEY, JSON.stringify(prefs));
+  renderToggles();
+}
+function toggleVoice() {
+  setPref("voice", !prefs.voice);
+  if (!prefs.voice && "speechSynthesis" in window) speechSynthesis.cancel();
+}
+function toggleLoop() {
+  setPref("loop", !prefs.loop);
+  renderPractice();
+}
+$("btnVoice").onclick = toggleVoice;
+$("btnLoop").onclick = toggleLoop;
+renderToggles();
+
+$("btnPlay").onclick = togglePlay;
+// Menus déroulants (tempo, affichage) : un seul ouvert à la fois
+const MENUS = { tempoMenu: "btnTempo", displayMenu: "btnDisplay" };
+function toggleMenu(id, open) {
+  const menu = $(id);
+  const willOpen = open ?? menu.hidden;
+  for (const [m, b] of Object.entries(MENUS)) {
+    $(m).hidden = !(m === id && willOpen);
+    $(b).setAttribute("aria-expanded", !$(m).hidden);
+  }
+}
+const closeMenus = () => Object.keys(MENUS).forEach(m => toggleMenu(m, false));
+document.addEventListener("click", closeMenus);
+
+// Tempo
+function renderTempo() {
+  $("tempoLabel").textContent = `${prefs.tempo} s`;
+  $("tempoMenu").innerHTML = TEMPOS.map(t =>
+    `<button role="option" data-t="${t}" aria-selected="${t === prefs.tempo}">${t} s</button>`).join("");
+}
+function setTempo(t) {
+  setPref("tempo", t);
+  renderTempo();
+  if (timer) resetCountdown();
+}
+function stepTempo(dir) {
+  const i = TEMPOS.indexOf(prefs.tempo);
+  const j = i < 0 ? TEMPOS.indexOf(4) : Math.max(0, Math.min(TEMPOS.length - 1, i + dir));
+  setTempo(TEMPOS[j]);
+}
+$("btnTempo").onclick = e => { e.stopPropagation(); toggleMenu("tempoMenu"); };
+$("tempoMenu").onclick = e => {
+  const b = e.target.closest("button[data-t]");
+  if (!b) return;
+  e.stopPropagation();
+  setTempo(+b.dataset.t);
+  closeMenus();
+};
+renderTempo();
+
+// Affichage : image + nom / image seule / nom seul
+const svg = body => `<svg class="icon" viewBox="0 0 24 24">${body}</svg>`;
+const DISPLAYS = [
+  { v: "both", label: "Image + nom", icon: svg(`<rect x="3" y="4" width="8" height="16" rx="1.5"/><path d="M14 8h7M14 12h7M14 16h4"/>`) },
+  { v: "image", label: "Image seule", hint: "deviner le nom", icon: svg(`<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>`) },
+  { v: "name", label: "Nom seul", hint: "visualiser le geste", icon: svg(`<path d="M4 7h16M4 12h16M4 17h10"/>`) },
+];
+function renderDisplay() {
+  const sel = DISPLAYS.find(d => d.v === prefs.display) || DISPLAYS[0];
+  $("displayIcon").innerHTML = sel.icon;
+  $("btnDisplay").title = `Afficher : ${sel.label.toLowerCase()} (A)`;
+  $("displayMenu").innerHTML = DISPLAYS.map(d =>
+    `<button role="option" data-d="${d.v}" aria-selected="${d.v === prefs.display}">` +
+    `<span class="opt">${d.icon} ${d.label}${d.hint ? `<small>${d.hint}</small>` : ""}</span></button>`).join("");
+}
+function setDisplay(v) {
+  setPref("display", v);
+  renderDisplay();
+  revealed = false;
+  renderPractice();
+}
+function cycleDisplay() {
+  const i = DISPLAYS.findIndex(d => d.v === prefs.display);
+  setDisplay(DISPLAYS[(i + 1) % DISPLAYS.length].v);
+}
+$("btnDisplay").onclick = e => { e.stopPropagation(); toggleMenu("displayMenu"); };
+$("displayMenu").onclick = e => {
+  const b = e.target.closest("button[data-d]");
+  if (!b) return;
+  e.stopPropagation();
+  setDisplay(b.dataset.d);
+  closeMenus();
+};
+renderDisplay();
+rangeSel.onchange = () => {
+  updateRange();
+  buildSeq();
+  if (currentView === "practice") go(range.from, false);
+  else showView(currentView);
+};
+
+document.addEventListener("keydown", e => {
+  // Laisser passer les raccourcis du navigateur / système (Cmd+R, Ctrl+A, Cmd+V…)
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== " " && e.key !== "Enter") return;
+    e.target.blur();
+  }
+  if (e.target.tagName === "BUTTON" && currentView === "practice" && (e.key === " " || e.key === "Enter")) e.target.blur();
+  if (currentView === "practice") {
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+    else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    else if (e.key === "Enter") { e.preventDefault(); toggleReveal(); }
+    else if (e.key.toLowerCase() === "v") toggleVoice();
+    else if (e.key.toLowerCase() === "r") toggleLoop();
+    else if (e.key === "-") stepTempo(-1);
+    else if (e.key === "+" || e.key === "=") stepTempo(1);
+    else if (e.key === "Escape") closeMenus();
+    else if (e.key.toLowerCase() === "a") cycleDisplay();
+    else if (e.key === "Home") go(range.from);
+  } else if (currentView === "quiz-name" || currentView === "quiz-next") {
+    const pre = currentView === "quiz-name" ? "qn" : "qx";
+    if (/^[1-4]$/.test(e.key)) {
+      const b = $(pre + "Options").children[+e.key - 1];
+      if (b && !b.disabled) b.click();
+    } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $(pre + "Next").click(); }
+  }
+});
+
+// ================= QUIZ =================
+const score = { name: { ok: 0, total: 0, streak: 0 }, next: { ok: 0, total: 0, streak: 0 } };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Tirage pondéré : les techniques peu maîtrisées reviennent plus souvent
+function pick(candidates, avoid) {
+  let pool = candidates.filter(i => i !== avoid);
+  if (!pool.length) pool = candidates;
+  const weights = pool.map(i => 4 - getM(i));
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let n = 0; n < pool.length; n++) { r -= weights[n]; if (r <= 0) return pool[n]; }
+  return pool[pool.length - 1];
+}
+
+// Choisit 3 distracteurs aux noms différents, de préférence proches dans la forme
+function distractors(correct, exclude = []) {
+  const name = STEPS[correct].name;
+  const used = new Set([name]);
+  const near = STEPS.map((_, i) => i).filter(i => i !== correct && !exclude.includes(i))
+    .sort((a, b) => Math.abs(a - correct) - Math.abs(b - correct) + (Math.random() - .5) * 8);
+  const out = [];
+  for (const i of near) {
+    if (used.has(STEPS[i].name)) continue;
+    used.add(STEPS[i].name);
+    out.push(i);
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
+function renderScore(id, s) {
+  const pct = s.total ? Math.round((s.ok / s.total) * 100) : 0;
+  const ids = [];
+  for (let i = range.from; i <= range.to; i++) ids.push(i);
+  const mastered = ids.filter(i => getM(i) >= 3).length;
+  $(id).innerHTML = `<span>Score <b>${s.ok}/${s.total}</b> (${pct} %)</span><span>Série <b>${s.streak}</b></span><span>Maîtrisées <b>${mastered}/${ids.length}</b></span>`;
+}
+
+function answer(btn, ok, target, sKey, fbId, nextBtnId, correctText) {
+  const s = score[sKey];
+  s.total++;
+  const fb = $(fbId);
+  btn.parentElement.querySelectorAll("button").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.ok === "1") b.classList.add("correct");
+  });
+  if (ok) {
+    s.ok++; s.streak++;
+    setM(target, getM(target) + 1);
+    fb.className = "feedback ok";
+    fb.textContent = ["Bien !", "Exact !", "Parfait !", "Oui !"][Math.floor(Math.random() * 4)];
+    setTimeout(() => { if (btn.isConnected && btn.disabled) $(nextBtnId).click(); }, 1100);
+  } else {
+    s.streak = 0;
+    setM(target, 0);
+    btn.classList.add("wrong");
+    fb.className = "feedback bad";
+    fb.innerHTML = "Non — réponse : " + correctText;
+  }
+  renderScore(sKey === "name" ? "scoreName" : "scoreNext", s);
+}
+
+let lastName = -1;
+function newNameQ() {
+  const cands = [];
+  for (let i = range.from; i <= range.to; i++) cands.push(i);
+  const t = pick(cands, lastName);
+  lastName = t;
+  paint($("qnShot"), t);
+  $("qnHint").textContent = `Étape ${t + 1} · ${blocOf(t).name}`;
+  const opts = shuffle([t, ...distractors(t)]);
+  const box = $("qnOptions");
+  box.innerHTML = "";
+  opts.forEach((i, n) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<small style="color:#777">${n + 1}</small><br>` + fmt(STEPS[i].name);
+    b.dataset.ok = STEPS[i].name === STEPS[t].name ? "1" : "0";
+    b.onclick = () => answer(b, b.dataset.ok === "1", t, "name", "qnFeedback", "qnNext", STEPS[t].name);
+    box.appendChild(b);
+  });
+  $("qnFeedback").textContent = "";
+  renderScore("scoreName", score.name);
+}
+$("qnNext").onclick = newNameQ;
+
+let lastNext = -1;
+function newNextQ() {
+  // la cible est l'étape suivante ; on la tire dans la plage choisie
+  const cands = [];
+  for (let i = Math.max(1, range.from + (range.from === range.to ? 0 : 1)); i <= range.to; i++) cands.push(i);
+  if (!cands.length) cands.push(Math.min(STEPS.length - 1, range.from + 1));
+  const target = pick(cands, lastNext);
+  lastNext = target;
+  const from = target - 1;
+  paint($("qxShot"), from);
+  $("qxName").innerHTML = `<span style="color:var(--muted);font-size:.8rem">Étape ${from + 1}</span><br>` + fmt(STEPS[from].name);
+  const opts = shuffle([target, ...distractors(target, [from])]);
+  const box = $("qxOptions");
+  box.innerHTML = "";
+  opts.forEach((i, n) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<div class="shot"></div><small style="color:#777">${n + 1}</small>`;
+    paint(b.querySelector(".shot"), i);
+    b.dataset.ok = STEPS[i].name === STEPS[target].name ? "1" : "0";
+    b.onclick = () => answer(b, b.dataset.ok === "1", target, "next", "qxFeedback", "qxNext",
+      `étape ${target + 1} — ${fmt(STEPS[target].name).replace(/<br>/g, " / ")}`);
+    box.appendChild(b);
+  });
+  $("qxFeedback").textContent = "";
+  renderScore("scoreNext", score.next);
+}
+$("qxNext").onclick = newNextQ;
+
+// ================= VUE D'ENSEMBLE =================
+function renderGrid() {
+  const g = $("grid");
+  g.innerHTML = "";
+  BLOCS.forEach(b => {
+    const h = document.createElement("h3");
+    h.className = "bloc-title";
+    h.textContent = b.name;
+    if (b.from > range.to || b.to < range.from) h.style.opacity = .35;
+    g.appendChild(h);
+    for (let i = b.from; i <= b.to; i++) {
+      const c = document.createElement("div");
+      c.className = "cell";
+      if (!inRange(i)) c.style.opacity = .35;
+      c.innerHTML = `<div class="num"><span>${i + 1}</span><span class="dot m${getM(i)}"></span></div><div class="shot"></div><div class="cap">${fmt(STEPS[i].name)}</div>` +
+        (STEPS[i].note ? `<div style="font-size:.68rem;color:#f0c36b;text-align:center">↻ ${STEPS[i].note}</div>` : "");
+      paint(c.querySelector(".shot"), i);
+      c.querySelector(".cap").onclick = e => { e.stopPropagation(); c.classList.toggle("revealed"); };
+      c.querySelector(".shot").onclick = () => { showView("practice"); go(i); };
+      g.appendChild(c);
+    }
+  });
+}
+$("hideNames").onchange = e => $("grid").classList.toggle("hide-names", e.target.checked);
+$("resetMastery").onclick = () => {
+  if (!confirm("Effacer toute la progression de maîtrise ?")) return;
+  mastery = {}; localStorage.removeItem(MKEY); renderGrid(); renderPractice();
+};
+
+buildSeq();
+go(range.from, false);
+</script>
+</body>
+</html>
