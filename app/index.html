@@ -137,7 +137,7 @@
   .icon .solid { fill: currentColor; }
   .icon.bold { stroke-width: 2.75; }
   .btn.toggle[aria-pressed="false"] { color: var(--muted); }
-  #btnLoop[aria-pressed="true"] { color: var(--red); }
+  #btnLoop[aria-pressed="true"], #btnShuffle[aria-pressed="true"] { color: var(--red); }
   .progress { height: 6px; background: #333; border-radius: 3px; margin-top: 1rem; overflow: hidden; }
   .progress div { height: 100%; background: #777; transition: width .25s; }
   .glossary { margin-top: 1rem; background: var(--panel); border-radius: 10px; padding: .8rem 1rem; font-size: .88rem; }
@@ -334,6 +334,7 @@
               </button>
               <div class="menu" id="tempoMenu" role="listbox" hidden></div>
             </div>
+            <button class="btn toggle" id="btnShuffle" title="Aléatoire (S)"><svg class="icon" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
           </div>
         </div>
         <div class="progress"><div id="progressBar"></div></div>
@@ -344,7 +345,7 @@
     <details class="glossary" id="glossaryBox" open><summary>Termes</summary><div id="glossary"></div></details>
     <div class="strip" id="strip"></div>
     <div class="help desktop-only">
-      <kbd>←</kbd> <kbd>→</kbd> naviguer · <kbd>Espace</kbd> lecture / pause · <kbd>Entrée</kbd> révéler / masquer · <kbd>V</kbd> son · <kbd>R</kbd> boucle · <kbd>A</kbd> affichage · <kbd>-</kbd> <kbd>+</kbd> tempo · <kbd>Début</kbd> retour au départ
+      <kbd>←</kbd> <kbd>→</kbd> naviguer · <kbd>Espace</kbd> lecture / pause · <kbd>Entrée</kbd> révéler / masquer · <kbd>V</kbd> son · <kbd>R</kbd> boucle · <kbd>S</kbd> aléatoire · <kbd>A</kbd> affichage · <kbd>-</kbd> <kbd>+</kbd> tempo · <kbd>Début</kbd> retour au départ
     </div>
     <div class="help mobile-only">Glisse l'image ← → pour naviguer · touche-la pour révéler</div>
   </section>
@@ -512,7 +513,7 @@ function setM(i, v) { mastery[i] = Math.max(0, Math.min(3, v)); localStorage.set
 
 // --- Préférences (son, boucle) ---
 const PKEY = "lsdd-prefs";
-const prefs = { voice: true, loop: true, tempo: 4, display: "both", ...JSON.parse(localStorage.getItem(PKEY) || "{}") };
+const prefs = { voice: true, loop: true, shuffle: false, tempo: 4, display: "both", ...JSON.parse(localStorage.getItem(PKEY) || "{}") };
 const TEMPOS = [2, 3, 4, 5, 6, 8, 10, 12];
 
 // --- Plage de travail ---
@@ -560,7 +561,21 @@ let pos = 0;   // position dans seq (-1 si étape hors plage sélectionnée)
 let revealed = false;
 let timer = null;
 
+// Positions de départ / fermeture : exclues du mode aléatoire (ce ne sont pas des techniques)
+const NON_TECHNIQUES = new Set([0, 38, 39, 40]);
+
+function randomSeq(avoidFirst) {
+  let pool = [];
+  for (let i = range.from; i <= range.to; i++) if (!NON_TECHNIQUES.has(i)) pool.push(i);
+  if (!pool.length) for (let i = range.from; i <= range.to; i++) pool.push(i);
+  pool = shuffle(pool);
+  // Évite de répéter la même technique au raccord entre deux tours
+  if (pool.length > 1 && pool[0] === avoidFirst) [pool[0], pool[1]] = [pool[1], pool[0]];
+  return pool.map(idx => ({ idx }));
+}
+
 function buildSeq() {
+  if (prefs.shuffle) { seq = randomSeq(); return; }
   seq = [];
   for (let i = range.from; i <= range.to; i++) {
     const g = REPEATS.find(r => i >= r.from && i <= r.to && r.from >= range.from && r.to <= range.to);
@@ -622,9 +637,12 @@ function renderPractice() {
     nameEl.innerHTML = fmt(s.name);
   }
   const item = pos >= 0 ? seq[pos] : { idx: cur };
-  $("mainNote").innerHTML = (s.note ? "↻ " + s.note : "") +
+  const note = prefs.shuffle ? "" : s.note; // les consignes de répétition ne s'appliquent pas en aléatoire
+  $("mainNote").innerHTML = (note ? "↻ " + note : "") +
     (item.rep ? ` <span class="rep">passage ${item.rep} / ${item.times}</span>` : "");
-  $("stepNum").textContent = `Étape ${cur + 1} / ${STEPS.length}`;
+  $("stepNum").textContent = prefs.shuffle && pos >= 0
+    ? `Aléatoire ${pos + 1} / ${seq.length} · étape ${cur + 1}`
+    : `Étape ${cur + 1} / ${STEPS.length}`;
   $("blocName").textContent = blocOf(cur).name;
   const progress = pos >= 0 ? pos / Math.max(1, seq.length - 1) : 0;
   $("progressBar").style.width = `${Math.round(progress * 100)}%`;
@@ -632,7 +650,7 @@ function renderPractice() {
   const sides = [["prevSide", pos - 1, "◀ "], ["nextSide", pos + 1, ""]];
   sides.forEach(([id, p, pre]) => {
     const el = $(id);
-    if (pos < 0 || p < 0 || p >= seq.length) { el.style.visibility = "hidden"; return; }
+    if (pos < 0 || p < 0 || p >= seq.length || (prefs.shuffle && p > pos)) { el.style.visibility = "hidden"; return; }
     const i = seq[p].idx;
     el.style.visibility = "visible";
     paint(el.querySelector(".shot"), i);
@@ -682,7 +700,9 @@ function go(i, announce = true) {
 function next() {
   if (pos < 0) goPos(0);
   else if (pos >= seq.length - 1) {
-    if (prefs.loop) goPos(0); else stopAuto();
+    if (!prefs.loop) stopAuto();
+    else if (prefs.shuffle) { seq = randomSeq(cur); goPos(0); }
+    else goPos(0);
   } else goPos(pos + 1);
 }
 function prev() {
@@ -801,7 +821,12 @@ $("mainShot").addEventListener("touchend", e => {
 
 if (window.matchMedia("(max-width: 760px)").matches) $("glossaryBox").open = false;
 
-$("btnFirst").onclick = () => go(range.from);
+// Recommencer : retour au début de la plage (nouveau tirage en mode aléatoire)
+function restart() {
+  if (prefs.shuffle) buildSeq();
+  go(range.from);
+}
+$("btnFirst").onclick = restart;
 $("mainShot").onclick = toggleReveal;
 $("mainName").onclick = toggleReveal;
 
@@ -810,7 +835,9 @@ const SPEAKER = `<path d="M11 5 6 9H3v6h3l5 4z"/>`;
 const ICON_VOICE_ON = `<svg class="icon" viewBox="0 0 24 24">${SPEAKER}<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
 const ICON_VOICE_OFF = `<svg class="icon" viewBox="0 0 24 24">${SPEAKER}<path d="M16 9l6 6M22 9l-6 6"/></svg>`;
 function renderToggles() {
-  const v = $("btnVoice"), l = $("btnLoop");
+  const v = $("btnVoice"), l = $("btnLoop"), r = $("btnShuffle");
+  r.title = prefs.shuffle ? "Aléatoire activé (S)" : "Aléatoire désactivé (S)";
+  r.setAttribute("aria-pressed", prefs.shuffle);
   v.innerHTML = prefs.voice ? ICON_VOICE_ON : ICON_VOICE_OFF;
   v.title = prefs.voice ? "Couper l'annonce vocale (V)" : "Activer l'annonce vocale (V)";
   v.setAttribute("aria-pressed", prefs.voice);
@@ -830,6 +857,15 @@ function toggleLoop() {
   setPref("loop", !prefs.loop);
   renderPractice();
 }
+// Aléatoire : on repart d'un nouveau tirage ; en le coupant, on reprend l'ordre de la forme
+// à partir de la technique en cours.
+function toggleShuffle() {
+  setPref("shuffle", !prefs.shuffle);
+  buildSeq();
+  if (prefs.shuffle) goPos(0, !!timer);
+  else { pos = seq.findIndex(it => it.idx === cur); renderPractice(); }
+}
+$("btnShuffle").onclick = toggleShuffle;
 $("btnVoice").onclick = toggleVoice;
 $("btnLoop").onclick = toggleLoop;
 renderToggles();
@@ -930,11 +966,12 @@ document.addEventListener("keydown", e => {
     else if (e.key === "Enter") { e.preventDefault(); toggleReveal(); }
     else if (e.key.toLowerCase() === "v") toggleVoice();
     else if (e.key.toLowerCase() === "r") toggleLoop();
+    else if (e.key.toLowerCase() === "s") toggleShuffle();
     else if (e.key === "-") stepTempo(-1);
     else if (e.key === "+" || e.key === "=") stepTempo(1);
     else if (e.key === "Escape") closeMenus();
     else if (e.key.toLowerCase() === "a") cycleDisplay();
-    else if (e.key === "Home") go(range.from);
+    else if (e.key === "Home") restart();
   } else if (currentView === "quiz-name" || currentView === "quiz-next") {
     const pre = currentView === "quiz-name" ? "qn" : "qx";
     if (/^[1-4]$/.test(e.key)) {
