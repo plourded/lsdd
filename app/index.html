@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex, nofollow">
+<meta name="app-version" content="__APP_VERSION__">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Lin Sil Die Dar — Pratique &amp; mémorisation</title>
@@ -189,6 +190,14 @@
   .bloc-title { grid-column: 1 / -1; margin: .8rem 0 0; color: var(--red); font-size: .95rem; border-bottom: 1px solid #333; padding-bottom: .2rem; }
 
   .help { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 1rem; }
+  .update-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center; gap: .8rem;
+    padding: .5rem .8rem; padding-top: max(.5rem, env(safe-area-inset-top));
+    background: #1f3a24; border-bottom: 1px solid var(--ok); font-size: .9rem;
+  }
+  .update-bar[hidden] { display: none; }
+  .update-bar .btn { padding: .35rem .8rem; font-size: .85rem; }
   kbd { background: #333; border-radius: 4px; padding: 0 .35rem; font-size: .75rem; border: 1px solid #444; }
 
   .short, .mobile-only { display: none; }
@@ -278,6 +287,10 @@
 </style>
 </head>
 <body>
+<div class="update-bar" id="updateBar" hidden>
+  <span>Nouvelle version disponible</span>
+  <button class="btn primary" id="btnUpdate">Mettre à jour</button>
+</div>
 <header>
   <h1>Lin Sil Die Dar<small>Total Attack Theory</small></h1>
   <nav>
@@ -1122,6 +1135,35 @@ $("resetMastery").onclick = () => {
   if (!confirm("Effacer toute la progression de maîtrise ?")) return;
   mastery = {}; localStorage.removeItem(MKEY); renderGrid(); renderPractice();
 };
+
+// ================= HORS LIGNE & MISES À JOUR =================
+// La version est injectée au déploiement ; en local elle reste « __APP_VERSION__ ».
+const APP_VERSION = document.querySelector('meta[name="app-version"]').content;
+const IS_DEV = APP_VERSION.startsWith("__");
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+let lastCheck = 0;
+async function checkForUpdate() {
+  if (IS_DEV || !navigator.onLine || Date.now() - lastCheck < 30_000) return;
+  lastCheck = Date.now();
+  try {
+    // Paramètre de requête : non intercepté par le service worker, et no-store contourne le cache HTTP
+    const res = await fetch(`./?version-check=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const latest = (await res.text()).match(/name="app-version" content="([^"]+)"/)?.[1];
+    if (latest && latest !== APP_VERSION) $("updateBar").hidden = false;
+  } catch { /* hors ligne */ }
+}
+$("btnUpdate").onclick = () => location.reload();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") checkForUpdate();
+});
+window.addEventListener("online", checkForUpdate);
+setInterval(checkForUpdate, 15 * 60_000);
+setTimeout(checkForUpdate, 2000);
 
 buildSeq();
 go(range.from, false);

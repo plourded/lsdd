@@ -44,6 +44,10 @@ jobs:
           mkdir -p _site
           cp index.html robots.txt _site/
           cp -R app "_site/${HASH}"
+          # Version = SHA court du commit : sert à détecter les mises à jour et à renouveler le cache hors ligne
+          VERSION="${GITHUB_SHA::7}"
+          sed -i "s/__APP_VERSION__/${VERSION}/g" "_site/${HASH}/index.html" "_site/${HASH}/sw.js"
+          grep -q "content=\"${VERSION}\"" "_site/${HASH}/index.html"
           echo "Site construit (application publiée dans un dossier haché)."
 
       - uses: actions/configure-pages@v6

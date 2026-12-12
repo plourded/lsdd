@@ -21,11 +21,18 @@ Fonctionnement :
 
 Pour changer le mot de passe : modifier le secret `ACCESS_KEY`, puis relancer le workflow (*Actions → Deploy to GitHub Pages → Run workflow*).
 
+## Hors ligne et mises à jour
+
+- Un *service worker* (`app/sw.js`) met la page et l'affiche en cache : après une première ouverture en ligne, l'application fonctionne sans réseau.
+- Au lancement, la page est d'abord demandée au réseau (3 s maximum) pour obtenir la dernière version, sinon la version en cache est utilisée.
+- Au déploiement, `__APP_VERSION__` est remplacé par le SHA court du commit. L'application compare sa version à celle publiée (au démarrage, au retour au premier plan et toutes les 15 min) et affiche « Nouvelle version disponible » le cas échéant.
+
 ## Structure
 
 ```
 index.html                    Page d'accès (mot de passe)
 app/index.html                Application de pratique
+app/sw.js                     Service worker (hors ligne, mises à jour)
 app/LinSilDieDar.jpg          Affiche source (contenu de tiers, voir avertissement)
 robots.txt                    Demande aux moteurs de recherche de ne pas indexer le site
 .github/workflows/pages.yml   Construction et publication sur GitHub Pages
